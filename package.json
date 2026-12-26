@@ -1,0 +1,28 @@
+{
+  "name": "g2-stoic",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsx scripts/widget.ts && tsc && vite build",
+    "test": "vitest run",
+    "pack": "npm run build && evenhub pack app.json dist -o g2-stoic.ehpk --sdk-ver 0.0.16",
+    "simulate": "evenhub-simulator http://localhost:5173",
+    "deploy:widget": "wrangler deploy"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "^0.0.16"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "^0.3.2",
+    "@evenrealities/evenhub-simulator": "^0.9.5",
+    "@evenrealities/pretext": "^0.1.4",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

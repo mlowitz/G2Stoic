@@ -1,0 +1,64 @@
+# G2 Stoic
+
+A daily Stoic quote for Even Realities G2 glasses: an Even Hub app and a dashboard widget.
+Pixel-art portraits of five Stoics change expression with the theme of the quote.
+
+![App pages in the Even Hub simulator](docs/glasses.png)
+
+## On the glasses
+
+| Input | Action |
+| --- | --- |
+| Tap | Switch between the quote and a short exercise |
+| Swipe | Earlier and later days (never past today) |
+| Double tap | Close |
+| Menu | Today, exercise, random, favorite |
+
+The app works offline and has no account or tracking. Favorites stay in the Even app's local storage.
+
+## Run it
+
+```bash
+npm install
+npm test
+npm run dev          # then, in another terminal:
+npm run simulate     # desktop simulator
+npx evenhub qr --port 5173   # or scan this in the Even app's developer mode
+```
+
+## The dashboard widget
+
+Widgets need Even Realities App 2.5.0 or later. The phone fetches widget content from an HTTPS address,
+so the daily quote needs a small server: `worker/index.ts`, a stateless Cloudflare Worker.
+
+```bash
+npx wrangler login
+npm run deploy:widget     # prints https://g2-stoic.<you>.workers.dev
+WIDGET_ENDPOINT=https://g2-stoic.<you>.workers.dev/today npm run pack
+```
+
+Without `WIDGET_ENDPOINT` the package still builds, but its widget only has one sample quote.
+The request carries the phone's time zone, so the day turns over at local midnight.
+
+![Approximate widget preview](docs/widget.png)
+
+## Publish
+
+`npm run pack` writes `g2-stoic.ehpk`. Set your own `package_id` in `app.json` first if needed, then:
+
+```bash
+npx evenhub login
+npx evenhub create g2-stoic.ehpk --name "G2 Stoic" --tagline "A Stoic thought for each day"
+```
+
+## Editing
+
+- `src/quotes.ts`: quotes, themes and exercises. Tests check that each one fits the lens.
+- `src/portraits.ts`: the portraits. `npx tsx scripts/sheet.ts sheet.png` draws every face and mood.
+- `scripts/widget.ts`: widget layout.
+
+## Quotes
+
+The quotes are meant to follow public-domain translations by Long, Gummere, Basore, Stewart and Hicks.
+They were written from memory and have not been checked line by line against the printed editions,
+so check wording and citations before you publish.

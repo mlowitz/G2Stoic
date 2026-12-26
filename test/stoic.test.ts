@@ -1,0 +1,116 @@
+import { inflateSync } from 'node:zlib';
+import { measureTextWrap, getTextWidth } from '@evenrealities/pretext';
+import { describe, expect, it } from 'vitest';
+import { BODY_LINES, GlassesView, TEXT_W, footer } from '../src/glasses';
+import { encodePng, pngFingerprint } from '../src/png';
+import { MOODS, SAGES, drawPortrait } from '../src/portraits';
+import { NAMES, QUOTES, THEMES, dateLabel, dayNumber, quoteFor } from '../src/quotes';
+import worker from '../worker/index';
+
+describe('text fits the lens', () => {
+  it.each(QUOTES.map((q, i) => [q.source, q, i] as const))('%s', (_, q, i) => {
+    expect(measureTextWrap(q.text, TEXT_W).lineCount).toBeLessThanOrEqual(BODY_LINES);
+    // Widget text is a little larger than app text: hold it to the card's six lines with a margin.
+    expect(measureTextWrap(q.text, 332 * 0.94).lineCount).toBeLessThanOrEqual(6);
+    expect(new TextEncoder().encode(q.text).length).toBeLessThanOrEqual(512);
+    for (const line of footer(i, true).split('\n')) expect(getTextWidth(line)).toBeLessThanOrEqual(TEXT_W);
+  });
+  it('exercises', () => {
+    for (const t of Object.values(THEMES)) expect(measureTextWrap(t.practice, TEXT_W).lineCount).toBeLessThanOrEqual(BODY_LINES);
+  });
+});
+
+describe('daily choice', () => {
+  it('has no duplicates and shows each quote once per cycle', () => {
+    expect(new Set(QUOTES.map((q) => q.text)).size).toBe(QUOTES.length);
+    expect(new Set(QUOTES.map((_, i) => quoteFor(20000 + i))).size).toBe(QUOTES.length);
+    expect(quoteFor(-1)).toBe(QUOTES.at(-1));
+  });
+  it('turns over at local midnight', () => {
+    const t = new Date('2026-12-27T03:00:00Z');
+    expect(dayNumber(t, 'Asia/Tokyo') - dayNumber(t, 'America/New_York')).toBe(1);
+    expect(dateLabel(dayNumber(t, 'America/New_York'))).toBe('Sat, Dec 26');
+  });
+});
+
+describe('portraits', () => {
+  it('gives every sage a distinct face per mood, in 16 levels', () => {
+    for (const sage of SAGES) {
+      const faces = MOODS.map((m) => drawPortrait(sage, m).data);
+      expect(new Set(faces.map((f) => f.join())).size).toBe(MOODS.length);
+      for (const f of faces) expect(f.every((v) => v % 17 === 0)).toBe(true);
+    }
+  });
+  it('encodes a PNG that decodes to the same pixels', () => {
+    // Larger than one 65535-byte deflate block.
+    const img = { width: 300, height: 300, data: Uint8Array.from({ length: 90000 }, (_, i) => (i * 7) % 256) };
+    const png = Buffer.from(encodePng(img));
+    const raw = inflateSync(png.subarray(41, 41 + png.readUInt32BE(33)));
+    for (let y = 0; y < 300; y++) expect(raw.subarray(y * 301 + 1, (y + 1) * 301).equals(Buffer.from(img.data.subarray(y * 300, (y + 1) * 300)))).toBe(true);
+  });
+});
+
+describe('glasses updates', () => {
+  type Call = { containerID: number; content?: string; imageData?: Uint8Array };
+  async function open(day: number) {
+    let emit: (e: object) => void = () => {};
+    const text = new Map<number, string>();
+    const image = new Map<number, string>();
+    let model = { day, practice: false };
+    const bridge = {
+      createStartUpPageContainer: async (page: { textObject: Call[] }) => {
+        for (const t of page.textObject) text.set(t.containerID, t.content!);
+        return 0;
+      },
+      onEvenHubEvent: (cb: typeof emit) => ((emit = cb), () => {}),
+      textContainerUpgrade: async (c: Call) => (text.set(c.containerID, c.content!), true),
+      updateImageRawData: async (c: Call) => (image.set(c.containerID, pngFingerprint(c.imageData!)), 'success'),
+      shutDownPageContainer: async () => true,
+    };
+    const view: GlassesView = new GlassesView(bridge as never, {
+      get: () => model,
+      today: () => day,
+      set: (next) => { model = { ...model, ...next }; view.render(); },
+      isFavorite: () => false,
+      toggleFavorite: () => {},
+    });
+    await view.start();
+    const settle = () => new Promise((r) => setTimeout(r, 50));
+    await settle();
+    return { text, image, model: () => model, send: async (e: object) => { emit(e); await settle(); } };
+  }
+
+  it('changes the portrait with the sage, and never shows tomorrow', async () => {
+    const day = QUOTES.length * 400 + 1; // Epictetus today, Marcus yesterday
+    const app = await open(day);
+    const before = app.image.get(4);
+    await app.send({ textEvent: { eventType: 2 } });
+    expect(app.model().day).toBe(day);
+    await app.send({ textEvent: { eventType: 1 } });
+    expect(app.text.get(2)).toBe(quoteFor(day - 1).text);
+    expect(app.image.get(4)).not.toBe(before);
+    await app.send({ textEvent: { eventType: 2 } });
+    expect(app.image.get(4)).toBe(before);
+  });
+  it('treats an event with no type as a tap', async () => {
+    const app = await open(0);
+    await app.send({ sysEvent: {} });
+    expect(app.text.get(2)).toBe(THEMES[quoteFor(0).theme].practice);
+  });
+});
+
+describe('widget endpoint', () => {
+  const get = (path: string, init?: RequestInit) => worker.fetch(new Request(`https://w.example${path}`, init));
+  it("serves the wearer's quote of the day", async () => {
+    const res = await get('/today?tz=Asia%2FTokyo');
+    const text = await res.text();
+    const q = quoteFor(dayNumber(new Date(), 'Asia/Tokyo'));
+    expect(JSON.parse(text)).toMatchObject({ quote: q.text, author: NAMES[q.sage] });
+    expect(text.length).toBeLessThan(256 * 1024);
+  });
+  it('survives a bad time zone and refuses other requests', async () => {
+    expect((await get('/today?tz=Nowhere')).status).toBe(200);
+    expect((await get('/')).status).toBe(404);
+    expect((await get('/today', { method: 'POST' })).status).toBe(405);
+  });
+});

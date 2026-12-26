@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>G2 Stoic</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main>
+      <section>
+        <div class="lens"><canvas id="portrait" width="48" height="48" role="img"></canvas></div>
+        <p id="date"></p>
+        <blockquote id="quote"></blockquote>
+        <p id="author"></p>
+        <p id="source"></p>
+      </section>
+      <nav aria-label="Quotes">
+        <button id="prev">Previous</button>
+        <button id="favorite" aria-pressed="false">☆ Favorite</button>
+        <button id="next">Next</button>
+      </nav>
+      <section>
+        <h2>Exercise</h2>
+        <p id="practice"></p>
+      </section>
+      <section id="saved-section" hidden>
+        <h2>Favorites</h2>
+        <ul id="saved"></ul>
+      </section>
+      <p id="status">Waiting for the Even Realities app.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
