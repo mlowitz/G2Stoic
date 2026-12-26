@@ -51,8 +51,12 @@ The request carries the phone's time zone, so the day turns over at local midnig
 
 ```bash
 npx evenhub login
-npx evenhub create g2-stoic.ehpk --name "G2 Stoic" --tagline "A Stoic thought for each day"
+npx evenhub create g2-stoic.ehpk --name "G2 Stoic" --tagline "A Stoic thought for each day" \
+  --description-file store/description.md --icon store/icon.png
 ```
+
+For later versions, raise `version` in `app.json`, pack again, and run
+`npx evenhub upload g2-stoic.ehpk -m "What changed"`. Public release goes through review in the Even Hub portal.
 
 ## Editing
 
