@@ -38,6 +38,9 @@ WIDGET_ENDPOINT=https://g2-stoic.<you>.workers.dev/today npm run pack
 ```
 
 Without `WIDGET_ENDPOINT` the package still builds, but its widget only has one sample quote.
+To check it on your phone first, run `npm run dev` and scan the QR code from
+**Even Hub → profile → Developer hub → Widget preview**.
+
 The request carries the phone's time zone, so the day turns over at local midnight.
 
 ![Approximate widget preview](docs/widget.png)

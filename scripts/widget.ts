@@ -27,19 +27,25 @@ const expanded = view(
 const fields = ['date', 'quote', 'author', 'source', 'portrait', 'p0', 'p1', 'p2', 'p3'];
 const sampleDay = QUOTES.findIndex((q) => q.source === 'Meditations 4.3');
 const sample = widgetPayload(sampleDay);
+const INTERVAL = 900;
+const response = { ...Object.fromEntries(fields.map((f) => [f, sample[f]])), date: 'Daily Stoic' };
 const manifest = {
   layout: 'layout.json',
   config: { timezone: { type: 'string', source: { localStorage: 'timezone' }, required: false } },
+  interval: { seconds: INTERVAL }, // the upload portal wants this to match data.interval
   data: {
-    interval: 900,
+    interval: INTERVAL,
     endpoint,
     request: { method: 'GET', url: endpoint, query: { tz: { from: 'config.timezone' } } },
     responseMap: Object.fromEntries(fields.map((f) => [f, `$.${f}`])),
   },
-  defaultData: { config: {}, response: { ...Object.fromEntries(fields.map((f) => [f, sample[f]])), date: 'Daily Stoic' } },
+  // First paint allows 32 UTF-8 bytes of text per container.
+  defaultData: { config: {}, response: { ...response, quote: 'Life is opinion.' } },
   bindings: Object.fromEntries(fields.map((f) => [f, { from: `data.${f}` }])),
 };
 
 mkdirSync('public/widget', { recursive: true });
 writeFileSync('public/widget/layout.json', JSON.stringify({ card, expanded }, null, 2) + '\n');
 writeFileSync('public/widget/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+// The "Add Widget" card in the Even app has room for the whole quote.
+writeFileSync('public/widget/fixture.json', JSON.stringify({ config: {}, response }, null, 2) + '\n');

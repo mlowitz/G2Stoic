@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { measureTextWrap, getTextWidth } from '@evenrealities/pretext';
 import { describe, expect, it } from 'vitest';
@@ -112,5 +114,28 @@ describe('widget endpoint', () => {
     expect((await get('/today?tz=Nowhere')).status).toBe(200);
     expect((await get('/')).status).toBe(404);
     expect((await get('/today', { method: 'POST' })).status).toBe(405);
+  });
+});
+
+describe('widget files', () => {
+  it('stay within the documented limits', () => {
+    execFileSync('npx', ['tsx', 'scripts/widget.ts'], { stdio: 'ignore' });
+    const read = (name: string) => JSON.parse(readFileSync(`public/widget/${name}`, 'utf8'));
+    const manifest = read('manifest.json');
+    const layout = read('layout.json');
+    expect(manifest.interval.seconds).toBe(manifest.data.interval);
+    expect(manifest.data.request.url).toBe(manifest.data.endpoint);
+    for (const [name, width] of [['card', 352], ['expanded', 576]] as const) {
+      const { textObject, imageObject } = layout[name];
+      expect(textObject.length).toBeLessThanOrEqual(8);
+      expect(imageObject.length).toBeLessThanOrEqual(4);
+      for (const c of [...textObject, ...imageObject]) {
+        expect(c.xPosition + c.width).toBeLessThanOrEqual(width);
+        expect(c.yPosition + c.height).toBeLessThanOrEqual(288);
+        expect(manifest.bindings).toHaveProperty(c.containerName);
+      }
+      for (const c of imageObject) expect(Math.max(c.width, c.height)).toBeLessThanOrEqual(100);
+      for (const c of textObject) expect(Buffer.byteLength(manifest.defaultData.response[c.containerName])).toBeLessThanOrEqual(32);
+    }
   });
 });
