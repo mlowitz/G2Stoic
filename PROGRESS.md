@@ -5,6 +5,9 @@
 - Widget portraits are pixel-identical to 1.0.4. Both widget views add the app's Greek-key divider, split into two 96 x 20 images. Expanded portrait now uses one image with only empty margins removed, freeing image slots.
 - Renders: /workspace/g2-stoic/renders/screen-1.0.5.png, screen-1.0.5-longest.png, widget-1.0.5.png.
 - Version 1.0.5. Tests: 67/67.
+- Type check and build passed. Package /workspace/g2-stoic/g2-stoic-1.0.5.ehpk, 178,959 bytes, SHA-256 43a8226878999cc9367ee0fd7a371c5e307fa1064d52f845c742eb7ff648d917.
+- Redeployed widget Worker g2-stoic, version ab4a172e-4070-49a1-84c8-e10f331ef411. /today returned HTTP 200 with the divider and portrait images.
+- Uploaded from theclaw through carter-xfer and the samantha-carter bridge after self-check. Private draft 21235026-8514-4f6f-9766-87cd86ae919e. Verified with ls; no channel. Not promoted. Temporary files on theclaw removed.
 
 ## 2026-12-28 — G2 Stoic 1.0.4 portrait refinements
 
