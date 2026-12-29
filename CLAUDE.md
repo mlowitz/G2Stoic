@@ -44,4 +44,4 @@ The display name is `G2 Stoic`. Do not rename it to "Daily Stoic" without asking
 
 The app and widget are implemented. Quotes were checked against the public-domain texts on 2026-12-28 and seven wordings were corrected. The widget Worker has not been deployed, so a packaged widget shows the sample quote until an endpoint is set.
 
-Even Hub upload, when done, is a private/draft build only. Do not promote to beta or the public store unless Morris asks.
+Even Hub has private build 1.0.0, draft id e43899af-0451-4d9d-b13b-697f57426f0b. It is a private/draft build only. Do not promote to beta or the public store unless Morris asks.
