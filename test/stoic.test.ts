@@ -186,3 +186,29 @@ describe('high-resolution portraits', () => {
     expect(drawPortraitAt('seneca', 'calm', false, 192).width).toBe(192);
   });
 });
+
+describe('bust portraits', () => {
+  it('puts a small 1-bit bust at the top left of the glasses canvas', () => {
+    for (const sage of SAGES) {
+      const face = drawPortraitAt(sage, 'calm', false, 240);
+      let minX = 240, minY = 240, maxX = 0, maxY = 0, lit = 0;
+      for (let y = 0; y < 240; y++) {
+        for (let x = 0; x < 240; x++) {
+          const v = face.data[y * 240 + x]!;
+          expect(v === 0 || v === 255).toBe(true);
+          if (!v) continue;
+          lit++;
+          minX = Math.min(minX, x);
+          minY = Math.min(minY, y);
+          maxX = Math.max(maxX, x);
+          maxY = Math.max(maxY, y);
+        }
+      }
+      expect(lit).toBeGreaterThan(200);
+      expect(minX).toBeLessThan(20);
+      expect(minY).toBeLessThan(8);
+      expect(maxY - minY + 1).toBeLessThanOrEqual(80);
+      expect(maxY - minY + 1).toBeGreaterThanOrEqual(70);
+    }
+  });
+});

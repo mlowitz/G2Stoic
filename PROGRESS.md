@@ -1,3 +1,17 @@
+## 2026-12-28 — G2 Stoic 1.0.3 bust portraits
+
+- Replaced the procedural faces with public-domain bust photos and the 1715 Epictetus engraving. Credits and licenses are in CREDITS.md.
+- Glasses portraits are 78 px tall, 1-bit, 8 x 8 Bayer ordered dither, placed at the top left of the 240 px portrait canvas. Widget portraits are 72 px tall and centered.
+- Moods change gain and contrast. A blink darkens the eyes.
+- Cleanthes is a marble head, not shoulders. Epictetus is an engraving.
+- Compared with the enkiRIDION quote screen. That portrait measures about 89 x 93 px. The chooser portraits are about 73 x 77 px. The earlier Atkinson 112 px portraits were larger and more broken into strokes. Bayer at 78 px is closer to the reference stipple.
+- Renders: /workspace/g2-stoic/renders/portraits-1.0.1-1.0.2-1.0.3.png, portraits-enki-side-by-side.png, screen-1.0.3.png.
+- Redeployed widget Worker g2-stoic, version 5cbaa2c5-7b25-4c52-894f-3522229b4d83. /today returned HTTP 200 and a 1-bit portrait.
+- Version 1.0.3. Tests: 66/66.
+- Package /workspace/g2-stoic/g2-stoic-1.0.3.ehpk, 82,684 bytes, SHA-256 57a9c2222b937f6278ee57fb3658227c68edd5ca8ed83bf49767d182486b23c4.
+- Even Hub upload was not done: this machine is not logged in to Even Hub. The package is ready for a private upload. Do not promote it.
+
+
 # Progress
 
 ## 2026-12-28 — G2 Stoic 1.0.2 sharper portraits

@@ -1,3 +1,4 @@
+import { GLASSES_SOURCES, WIDGET_SOURCES, type PortraitSource } from './portraitData';
 /**
  * Original pixel-art portraits, drawn in code for the G2's 16 grey levels.
  * Black is transparent on the lens, so every figure is lit out of darkness.
@@ -292,62 +293,7 @@ function drawExpression(put: Plot, shade: Plot, look: Look, mood: Mood, blink: b
  * Facial features stay the designed marks, stamped from the 48 px drawing.
  */
 export function drawPortraitAt(sage: Sage, mood: Mood, blink: boolean, size: number): Gray {
-  const look = LOOKS[sage];
-  const full = drawPortrait(sage, mood, blink, true);
-  const base = drawPortrait(sage, mood, blink, false);
-  const data = new Uint8Array(size * size);
-  const k = SIZE / size;
-
-  for (let Y = 0; Y < size; Y++) {
-    for (let X = 0; X < size; X++) {
-      const x = (X + 0.5) * k;
-      const y = (Y + 0.5) * k;
-      const dx = x - CX;
-      const dy = y - FACE_Y;
-      const ax = Math.abs(dx);
-      let v = 0;
-
-      const top = 35 + Math.max(0, ax - 7) * 0.42;
-      if (y >= top && ax < 23) {
-        const fold = Math.sin((dx * 0.75 + y * 0.9) * (dx < 0 ? 1 : -0.8));
-        v = 6 - dx * 0.12 + fold * 3.2 - (y - top < 1 ? -3 : 0);
-        if (ax < 6 - (y - 35) * 0.8) v = 8 - dx * 0.4;
-      }
-      if (ax < 5.6 && y >= 28 && y < 37 && !(y >= top && ax >= 5)) v = 7 - dx * 0.75 - (y < 35 ? 4 : 0);
-
-      const hw = look.faceWidth + look.hair;
-      const hr = Math.hypot(dx / hw, (dy + 1) / (FACE_H + look.hair));
-      const wob = 0.05 * (hash(Math.floor(x / 2), Math.floor(y / 2)) - 0.5) * look.hair;
-      if (hr + wob < 1 && dy < 7) v = curls(x, y, look.curl, look.tone) - dx * 0.16;
-
-      const w = look.faceWidth * (dy > 3 ? 1 - ((dy - 3) / FACE_H) ** 2 * (look.beard ? 0.55 : 0.3) : 1);
-      const fx = dx / w;
-      const fy = dy / FACE_H;
-      const r2 = fx * fx + fy * fy;
-      const brow = look.bald ? 0 : look.hairline + ax * ax * 0.045 + hash(Math.floor(x), 3) * 1.4;
-      if (r2 < 1 && y >= brow) {
-        const nz = Math.sqrt(1 - r2);
-        v = 3 + 11.5 * clamp(-fx * 0.5 - fy * 0.28 + nz * 0.78, 0, 1);
-        if (look.bald && dy < -2 && ax > w - 2.2) v = curls(x, y, look.curl, look.tone);
-      }
-
-      if (look.beard && y >= 23) {
-        const t = (y - 23) / (look.beard - 23);
-        const bw = (t < 0.35 ? look.faceWidth + 0.4 : look.beardWidth + 1) * Math.sqrt(Math.max(0, 1 - t ** 2.6));
-        const inner = y < 27 ? look.faceWidth - 1.6 - (y - 23) * 0.7 : 0;
-        if (t <= 1 && ax < bw && ax > inner) v = curls(x + 40, y, look.curl * 0.86, look.tone) - dx * 0.2;
-      }
-
-      const cx = Math.min(SIZE - 1, Math.max(0, Math.floor(x)));
-      const cy = Math.min(SIZE - 1, Math.max(0, Math.floor(y)));
-      const i = cy * SIZE + cx;
-      if (full.data[i] !== base.data[i]) v = full.data[i]! / 17;
-      else v = clamp(v, 0, 15);
-
-      data[Y * size + X] = Math.round(clamp(v, 0, 15)) * 17;
-    }
-  }
-  return { width: size, height: size, data };
+  return renderBust(sage, mood, blink, size);
 }
 
 /** Glasses portrait: 240 px, one pixel per lens pixel. */
@@ -389,4 +335,115 @@ export function meander(cells: number, k: number, level = 7): Gray {
     for (let x = 0; x < w; x++) img.data[y * w + x] = key[y]![x % 8] === '1' ? level * 17 : 0;
   }
   return scale(img, k);
+}
+
+/** Glasses portraits are 78 px tall, top-left. Widget portraits are 72 px tall, inside 96 px. */
+export const GLASSES_BUST_HEIGHT = 78;
+export const WIDGET_BUST_HEIGHT = 72;
+
+type Eye = readonly [number, number, number, number];
+/** Eye boxes on the 112 px glasses source: x0, y0, x1, y1. */
+const EYES: Record<Sage, readonly Eye[]> = {
+  marcus: [[26, 10, 33, 15], [35, 10, 42, 15]],
+  epictetus: [[56, 14, 63, 18]],
+  seneca: [[28, 13, 34, 17], [36, 13, 43, 17]],
+  zeno: [[18, 16, 26, 20], [31, 16, 40, 20]],
+  cleanthes: [[13, 23, 22, 28], [29, 23, 39, 28]],
+};
+
+/** Light and contrast per mood. A photographed bust cannot change expression, so the light does. */
+const MOOD_LIGHT: Record<Mood, { gain: number; contrast: number }> = {
+  calm: { gain: 1, contrast: 1 },
+  warm: { gain: 1.28, contrast: 0.92 },
+  stern: { gain: 0.82, contrast: 1.25 },
+  grave: { gain: 0.62, contrast: 1.1 },
+  wonder: { gain: 1.16, contrast: 0.85 },
+  resolve: { gain: 0.94, contrast: 1.4 },
+};
+
+function decodeB64(text: string): Uint8Array {
+  const bin = atob(text);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function unpackMask(src: PortraitSource): Uint8Array {
+  const packed = decodeB64(src.mask);
+  const n = src.width * src.height;
+  const out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) out[i] = (packed[i >> 3]! >> (7 - (i & 7))) & 1;
+  return out;
+}
+
+/** 8x8 Bayer matrix. Ordered dither gives the even single-pixel stipple of the reference. */
+const BAYER8 = [
+  0, 32, 8, 40, 2, 34, 10, 42,
+  48, 16, 56, 24, 50, 18, 58, 26,
+  12, 44, 4, 36, 14, 46, 6, 38,
+  60, 28, 52, 20, 62, 30, 54, 22,
+  3, 35, 11, 43, 1, 33, 9, 41,
+  51, 19, 59, 27, 49, 17, 57, 25,
+  15, 47, 7, 39, 13, 45, 5, 37,
+  63, 31, 55, 23, 61, 29, 53, 21,
+];
+
+function ordered(gray: Float32Array, mask: Uint8Array, width: number, height: number): Uint8Array {
+  const out = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (!mask[i]) continue;
+      const thr = ((BAYER8[(y % 8) * 8 + (x % 8)]! + 0.5) / 64) * 255;
+      out[i] = gray[i]! > thr ? 255 : 0;
+    }
+  }
+  return out;
+}
+
+function renderBust(sage: Sage, mood: Mood, blink: boolean, size: number): Gray {
+  const glasses = size > 192;
+  const src = glasses ? GLASSES_SOURCES[sage] : WIDGET_SOURCES[sage];
+  const gray = decodeB64(src.gray);
+  const mask = unpackMask(src);
+  const light = MOOD_LIGHT[mood];
+  const work = new Float32Array(gray.length);
+  for (let i = 0; i < gray.length; i++) {
+    if (!mask[i]) continue;
+    let v = gray[i]! / 255;
+    v = (v - 0.5) * light.contrast + 0.5;
+    v *= light.gain;
+    work[i] = clamp(v, 0, 1) * 255;
+  }
+  if (blink) {
+    const scale = src.height / GLASSES_BUST_HEIGHT;
+    for (const [x0, y0, x1, y1] of EYES[sage]) {
+      const xa = Math.round(x0 * scale);
+      const ya = Math.round(y0 * scale);
+      const xb = Math.round(x1 * scale);
+      const yb = Math.round(y1 * scale);
+      for (let y = ya; y <= yb; y++) {
+        for (let x = xa; x <= xb; x++) {
+          if (x < 0 || y < 0 || x >= src.width || y >= src.height) continue;
+          const i = y * src.width + x;
+          if (mask[i]) work[i] = Math.min(work[i]!, 28);
+        }
+      }
+    }
+  }
+  const bits = ordered(work, mask, src.width, src.height);
+  const data = new Uint8Array(size * size);
+  // Glasses: small bust at the top left, quote beside it. Widget: centered in its tile.
+  const ox = glasses ? 10 : Math.floor((size - src.width) / 2);
+  const oy = glasses ? 2 : Math.floor((size - src.height) / 2);
+  for (let y = 0; y < src.height; y++) {
+    for (let x = 0; x < src.width; x++) {
+      if (!bits[y * src.width + x]) continue;
+      const dx = ox + x;
+      const dy = oy + y;
+      if (dx < 0 || dy < 0 || dx >= size || dy >= size) continue;
+      data[dy * size + dx] = 255;
+    }
+  }
+  return { width: size, height: size, data };
 }

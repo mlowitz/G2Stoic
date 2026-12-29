@@ -1,7 +1,7 @@
 # G2 Stoic
 
 A daily Stoic quote for Even Realities G2 glasses: an Even Hub app and a dashboard widget.
-Pixel-art portraits of five Stoics change expression with the theme of the quote.
+Portraits of five Stoics are 1-bit dithered busts and one engraving. The light changes with the theme of the quote. Sources are listed in [CREDITS.md](CREDITS.md).
 
 ![App pages in the Even Hub simulator](docs/glasses.png)
 
@@ -63,7 +63,7 @@ For later versions, raise `version` in `app.json`, pack again, and run
 ## Editing
 
 - `src/quotes.ts`: quotes, themes and exercises. Tests check that each one fits the lens.
-- `src/portraits.ts`: the portraits. `npx tsx scripts/sheet.ts sheet.png` draws every face and mood.
+- `src/portraits.ts` and `src/portraitData.ts`: the portraits. `npx tsx scripts/sheet.ts sheet.png` draws every face and mood.
 - `scripts/widget.ts`: widget layout.
 
 ## Quotes
