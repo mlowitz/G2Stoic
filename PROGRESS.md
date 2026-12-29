@@ -7,6 +7,9 @@
 - Blink eye boxes for Marcus, Seneca, and Epictetus moved with the new crops.
 - Renders: /workspace/g2-stoic/renders/portraits-1.0.1-1.0.2-1.0.4.png, portraits-enki-side-by-side-1.0.4.png, screen-1.0.4.png.
 - Version 1.0.4. Tests: 66/66. Type check and build passed.
+- Package /workspace/g2-stoic/g2-stoic-1.0.4.ehpk, 87,372 bytes, SHA-256 e4fad594d1bec69eec0bcad832a6251f486b81f7ddd00c1c481ced49afe1f3a4.
+- Redeployed widget Worker g2-stoic, version f440bc48-5af8-4a14-85c6-efe64a19f6ba. /today returned HTTP 200.
+- Uploaded from theclaw through the samantha-carter bridge as morris. Self-check: Morris.lowitz@gmail.com (Developer). Version 1.0.4 created, status Private. Draft id d96eed0b-39a3-46ab-992f-12f33acbf974. evenhub ls shows 1.0.4 Private, no channel. Not promoted. Temporary files on theclaw were removed.
 
 ## 2026-12-28 — G2 Stoic 1.0.3 bust portraits
 
