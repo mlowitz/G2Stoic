@@ -30,14 +30,16 @@ export const THEMES: Record<Theme, { mood: Mood; practice: string }> = {
 };
 
 /**
- * Public-domain English translations: George Long (Marcus Aurelius, Epictetus),
- * R. M. Gummere, John W. Basore and Aubrey Stewart (Seneca), R. D. Hicks (Diogenes Laertius).
- * Some are excerpts from a longer sentence.
+ * Public-domain English translations, checked against the printed wording on 2026-12-28:
+ * George Long (Marcus Aurelius, Epictetus), R. M. Gummere (Seneca, Letters),
+ * Aubrey Stewart (Seneca, Of Providence and On the Shortness of Life),
+ * R. D. Hicks (Diogenes Laertius). Some are excerpts from a longer sentence.
+ * Basore's 1932 Loeb translation is not used: it is not yet public domain in the United States.
  */
 export const QUOTES: Quote[] = [
   { sage: 'marcus', source: 'Meditations 5.16', theme: 'judgment', text: 'Such as are thy habitual thoughts, such also will be the character of thy mind; for the soul is dyed by the thoughts.' },
   { sage: 'epictetus', source: 'Enchiridion 5', theme: 'judgment', text: 'Men are disturbed not by the things which happen, but by the opinions about the things.' },
-  { sage: 'seneca', source: 'Letters 13.4', theme: 'adversity', text: 'There are more things likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.' },
+  { sage: 'seneca', source: 'Letters 13.4', theme: 'adversity', text: 'There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.' },
   { sage: 'marcus', source: 'Meditations 5.20', theme: 'adversity', text: 'That which is a hindrance is made a furtherance to an act; and that which is an obstacle on the road helps us on this road.' },
   { sage: 'zeno', source: 'Diogenes Laertius 7.26', theme: 'action', text: 'Well-being is attained by little and little, and nevertheless it is no little thing itself.' },
   { sage: 'epictetus', source: 'Enchiridion 8', theme: 'control', text: 'Seek not that the things which happen should happen as you wish; but wish the things which happen to be as they are, and you will have a tranquil flow of life.' },
@@ -51,12 +53,12 @@ export const QUOTES: Quote[] = [
   { sage: 'epictetus', source: 'Enchiridion 33', theme: 'character', text: 'Let silence be the general rule, or let only what is necessary be said, and in few words.' },
   { sage: 'marcus', source: 'Meditations 4.17', theme: 'time', text: 'Do not act as if thou wert going to live ten thousand years. Death hangs over thee. While thou livest, while it is in thy power, be good.' },
   { sage: 'zeno', source: 'Diogenes Laertius 7.23', theme: 'kinship', text: 'The reason why we have two ears and only one mouth is that we may listen the more and talk the less.' },
-  { sage: 'seneca', source: 'On Providence 5.10', theme: 'adversity', text: 'Fire tests gold, misfortune brave men.' },
+  { sage: 'seneca', source: 'On Providence 5.10', theme: 'adversity', text: 'Fire tries gold, misfortune tries brave men.' },
   { sage: 'marcus', source: 'Meditations 6.21', theme: 'judgment', text: 'If any man is able to convince me and show me that I do not think or act right, I will gladly change; for I seek the truth by which no man was ever injured.' },
   { sage: 'epictetus', source: 'Enchiridion 20', theme: 'judgment', text: 'It is not he who reviles you or strikes you, who insults you, but it is your opinion about these things as being insulting.' },
   { sage: 'marcus', source: 'Meditations 7.59', theme: 'character', text: 'Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.' },
   { sage: 'seneca', source: 'Letters 1.2', theme: 'time', text: 'While we are postponing, life speeds by.' },
-  { sage: 'epictetus', source: 'Enchiridion 17', theme: 'action', text: 'Remember that thou art an actor in a play, of such a kind as the teacher may choose.' },
+  { sage: 'epictetus', source: 'Enchiridion 17', theme: 'action', text: 'Remember that thou art an actor in a play, of such a kind as the teacher (author) may choose.' },
   { sage: 'marcus', source: 'Meditations 6.54', theme: 'kinship', text: 'That which is not good for the swarm, neither is it good for the bee.' },
   { sage: 'cleanthes', source: 'In Seneca, Letters 107.11', theme: 'nature', text: 'Aye, the willing soul Fate leads, but the unwilling drags along.' },
   { sage: 'marcus', source: 'Meditations 7.8', theme: 'time', text: 'Let not future things disturb thee, for thou wilt come to them, if it shall be necessary, having with thee the same reason which now thou usest for present things.' },
@@ -64,16 +66,16 @@ export const QUOTES: Quote[] = [
   { sage: 'epictetus', source: 'Enchiridion 43', theme: 'kinship', text: 'Everything has two handles, the one by which it may be borne, the other by which it may not.' },
   { sage: 'marcus', source: 'Meditations 8.49', theme: 'judgment', text: 'Say nothing more to thyself than what the first appearances report.' },
   { sage: 'marcus', source: 'Meditations 9.5', theme: 'action', text: 'He often acts unjustly who does not do a certain thing; not only he who does a certain thing.' },
-  { sage: 'seneca', source: 'On the Shortness of Life 1.3', theme: 'time', text: 'It is not that we have a short time to live, but that we waste a lot of it.' },
-  { sage: 'epictetus', source: 'Enchiridion 46', theme: 'action', text: 'On no occasion call yourself a philosopher, and do not speak much among the uninstructed about theorems: but do that which follows from them.' },
+  { sage: 'seneca', source: 'On the Shortness of Life 1', theme: 'time', text: 'We do not have a very short time assigned to us, but we lose a great deal of it.' },
+  { sage: 'epictetus', source: 'Enchiridion 46', theme: 'action', text: 'On no occasion call yourself a philosopher, and do not speak much among the uninstructed about theorems (philosophical rules, precepts); but do that which follows from them.' },
   { sage: 'marcus', source: 'Meditations 12.17', theme: 'action', text: 'If it is not right, do not do it: if it is not true, do not say it.' },
-  { sage: 'marcus', source: 'Meditations 10.31', theme: 'nature', text: 'Constantly regard human things as smoke and nothing at all.' },
+  { sage: 'marcus', source: 'Meditations 10.31', theme: 'nature', text: 'For thus continuously thou wilt look at human things as smoke and nothing at all.' },
   { sage: 'zeno', source: 'Diogenes Laertius 7.26', theme: 'judgment', text: 'Better to trip with the feet than with the tongue.' },
   { sage: 'epictetus', source: 'Enchiridion 9', theme: 'adversity', text: 'Disease is an impediment to the body, but not to the will, unless the will itself chooses.' },
   { sage: 'seneca', source: 'Letters 96.5', theme: 'adversity', text: 'Life, Lucilius, is really a battle.' },
   { sage: 'marcus', source: 'Meditations 4.49', theme: 'adversity', text: 'Be like the promontory against which the waves continually break, but it stands firm and tames the fury of the water around it.' },
   { sage: 'epictetus', source: 'Enchiridion 11', theme: 'control', text: 'Never say about anything, I have lost it, but say I have restored it.' },
-  { sage: 'marcus', source: 'Meditations 5.1', theme: 'action', text: 'In the morning when thou risest unwillingly, let this thought be present: I am rising to the work of a human being.' },
+  { sage: 'marcus', source: 'Meditations 5.1', theme: 'action', text: 'In the morning when thou risest unwillingly, let this thought be present,—I am rising to the work of a human being.' },
   { sage: 'seneca', source: 'Letters 76.3', theme: 'character', text: 'As long as you live, keep learning how to live.' },
   { sage: 'marcus', source: 'Meditations 7.22', theme: 'kinship', text: 'It is peculiar to man to love even those who do wrong.' },
   { sage: 'epictetus', source: 'Enchiridion 50', theme: 'action', text: 'How long will you then still defer thinking yourself worthy of the best things?' },

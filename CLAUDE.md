@@ -1,0 +1,47 @@
+# G2 Stoic
+
+Even Hub app and dashboard widget for Even Realities G2 glasses. One Stoic quote per local day, with a pixel-art portrait and a short exercise.
+
+## Layout
+
+- `src/quotes.ts`: 52 quotes, themes, exercises, and the shared day-number rule.
+- `src/portraits.ts`: pixel portraits and moods.
+- `src/glasses.ts`: glasses page, tap/swipe/menu handling.
+- `src/main.ts`: phone page, favorites in Even local storage.
+- `src/widget.ts` and `scripts/widget.ts`: dashboard widget payload and files.
+- `worker/index.ts`: stateless Cloudflare Worker for the widget. Not deployed.
+- `app.json`: package `com.mlowitz.g2stoic`, display name `G2 Stoic`, version `1.0.0`.
+- `store/`: listing icon and description.
+
+## Commands
+
+```bash
+npm install
+npm test
+npm run build
+npx tsc --noEmit
+npm run pack
+```
+
+There is no separate lint script. `tsc --noEmit` is the type check, and `npm run build` runs it.
+
+`npm run pack` writes `g2-stoic.ehpk`. Without `WIDGET_ENDPOINT`, the widget endpoint is `https://g2-stoic.example/today`, which never resolves, so the widget shows its built-in sample quote.
+
+## Quotes
+
+Use only public-domain translations:
+
+- George Long: Marcus Aurelius, *The Thoughts*; Epictetus, *Encheiridion*.
+- Richard M. Gummere: Seneca, *Moral Letters*.
+- Aubrey Stewart (1889): Seneca, *Of Providence* and *On the Shortness of Life*.
+- R. D. Hicks: Diogenes Laertius, including Zeno and Cleanthes.
+
+Do not use Ryan Holiday's *The Daily Stoic*. Do not use John W. Basore's 1932 Loeb translation until it is public domain in the United States (1 January 2028).
+
+The display name is `G2 Stoic`. Do not rename it to "Daily Stoic" without asking Morris: that title is associated with Ryan Holiday's book and brand.
+
+## Current state
+
+The app and widget are implemented. Quotes were checked against the public-domain texts on 2026-12-28 and seven wordings were corrected. The widget Worker has not been deployed, so a packaged widget shows the sample quote until an endpoint is set.
+
+Even Hub upload, when done, is a private/draft build only. Do not promote to beta or the public store unless Morris asks.

@@ -66,6 +66,11 @@ For later versions, raise `version` in `app.json`, pack again, and run
 
 ## Quotes
 
-The quotes are meant to follow public-domain translations by Long, Gummere, Basore, Stewart and Hicks.
-They were written from memory and have not been checked line by line against the printed editions,
-so check wording and citations before you publish.
+The quotes follow public-domain translations: George Long (Marcus Aurelius and Epictetus),
+R. M. Gummere (Seneca's letters), Aubrey Stewart (Seneca's *Of Providence* and *On the Shortness of Life*),
+and R. D. Hicks (Diogenes Laertius). They were checked against those texts on 28 December 2026.
+Some are excerpts. Basore's 1932 Loeb translation is not used, because it is not yet public domain
+in the United States.
+
+The app is named **G2 Stoic**. "The Daily Stoic" is the title of Ryan Holiday's book and brand,
+so do not use that name in a store listing without checking the trademark.

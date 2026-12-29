@@ -139,3 +139,24 @@ describe('widget files', () => {
     }
   });
 });
+
+describe('public-domain wording', () => {
+  it('keeps the checked translations and avoids the earlier paraphrases', () => {
+    const texts = QUOTES.map((q) => q.text);
+    for (const expected of [
+      'There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.',
+      'Fire tries gold, misfortune tries brave men.',
+      'We do not have a very short time assigned to us, but we lose a great deal of it.',
+      'Remember that thou art an actor in a play, of such a kind as the teacher (author) may choose.',
+      'On no occasion call yourself a philosopher, and do not speak much among the uninstructed about theorems (philosophical rules, precepts); but do that which follows from them.',
+      'For thus continuously thou wilt look at human things as smoke and nothing at all.',
+      'In the morning when thou risest unwillingly, let this thought be present,—I am rising to the work of a human being.',
+    ]) expect(texts).toContain(expected);
+    for (const paraphrase of [
+      'Fire tests gold, misfortune brave men.',
+      'It is not that we have a short time to live, but that we waste a lot of it.',
+      'Constantly regard human things as smoke and nothing at all.',
+    ]) expect(texts).not.toContain(paraphrase);
+    expect(QUOTES.find((q) => q.text.startsWith('We do not have a very short time'))?.source).toBe('On the Shortness of Life 1');
+  });
+});
