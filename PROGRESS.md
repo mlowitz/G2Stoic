@@ -7,6 +7,7 @@
 - Store icon stays 24 x 24 because Even Hub requires that size and 2 x 2 lit blocks.
 - Renders: `/workspace/g2-stoic/renders/`.
 - Redeployed widget Worker. Version 1.0.2. Tests: 65/65.
+- Uploaded to Even Hub at 8:14 PM ET as private build 247852 (draft id `46382050-12ba-469e-b11e-9e5dc74a8915`). Not promoted. Package `/workspace/g2-stoic/g2-stoic-1.0.2.ehpk`, 64,184 bytes.
 
 
 ## 2026-12-28 — G2 Stoic 1.0.1 with live dashboard widget
