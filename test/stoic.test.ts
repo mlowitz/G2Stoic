@@ -5,7 +5,7 @@ import { measureTextWrap, getTextWidth } from '@evenrealities/pretext';
 import { describe, expect, it } from 'vitest';
 import { BODY_LINES, GlassesView, TEXT_W, footer } from '../src/glasses';
 import { encodePng, pngFingerprint } from '../src/png';
-import { MOODS, SAGES, drawPortrait } from '../src/portraits';
+import { MOODS, SAGES, drawPortrait, drawPortraitAt } from '../src/portraits';
 import { NAMES, QUOTES, THEMES, dateLabel, dayNumber, quoteFor } from '../src/quotes';
 import worker from '../worker/index';
 
@@ -168,5 +168,21 @@ describe('widget sample label', () => {
     const fixture = JSON.parse(readFileSync('public/widget/fixture.json', 'utf8'));
     expect(manifest.defaultData.response.date).toBe('G2 Stoic');
     expect(fixture.response.date).toBe('G2 Stoic');
+  });
+});
+
+describe('high-resolution portraits', () => {
+  it('draws every sage and mood at the glasses size with 4-bit levels', () => {
+    for (const sage of SAGES) {
+      const faces = MOODS.map((m) => drawPortraitAt(sage, m, false, 240));
+      for (const face of faces) {
+        expect(face.width).toBe(240);
+        expect(face.height).toBe(240);
+        expect(face.data.every((v) => v % 17 === 0 && v <= 255)).toBe(true);
+      }
+      expect(new Set(faces.map((f) => f.data.join())).size).toBe(MOODS.length);
+    }
+    expect(drawPortraitAt('seneca', 'calm', false, 96).width).toBe(96);
+    expect(drawPortraitAt('seneca', 'calm', false, 192).width).toBe(192);
   });
 });

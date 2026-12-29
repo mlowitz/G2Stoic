@@ -4,13 +4,12 @@ import {
   type EvenAppBridge,
   type TextContainerProperty,
 } from '@evenrealities/even_hub_sdk';
-import { SIZE, crop, drawPortrait, forLens, meander, scale, type Gray, type Mood } from './portraits';
+import { GLASSES_PORTRAIT, crop, drawPortraitAt, forLens, meander, type Gray, type Mood } from './portraits';
 import { encodePng, pngFingerprint } from './png';
 import { NAMES, THEMES, dateLabel, quoteFor } from './quotes';
 
 /** 576x288 page: a 240px portrait on the left, words on the right. */
-const PX = 5;
-const SIDE = SIZE * PX;
+const SIDE = GLASSES_PORTRAIT;
 export const TEXT_X = 252;
 export const TEXT_W = 576 - TEXT_X;
 export const BODY_LINES = 6;
@@ -120,7 +119,7 @@ export class GlassesView {
   }
 
   private face(mood: Mood, blink = false): void {
-    const img = scale(forLens(drawPortrait(quoteFor(this.store.get().day).sage, mood, blink)), PX);
+    const img = forLens(drawPortraitAt(quoteFor(this.store.get().day).sage, mood, blink, GLASSES_PORTRAIT));
     this.send(ID.top, crop(img, 0, 0, SIDE, SIDE / 2));
     this.send(ID.bottom, crop(img, 0, SIDE / 2, SIDE, SIDE / 2));
   }

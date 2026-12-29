@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-28 — G2 Stoic 1.0.2 sharper portraits
+- Compared with Even Hub app enkiRIDION (`com.d3hospitality.sophicon`). Its store screenshots are 576 x 288 and use only black and pure green. Portraits are about 60–80 px, drawn as 1-bit dithered dots.
+- G2 Stoic portraits were 48 x 48 cells, enlarged 5x to 240 x 240, so each art pixel was a 5 px block.
+- `drawPortraitAt()` now samples the same portraits at native output resolution: 240 x 240 on the glasses, 96 x 96 on the widget card, 192 x 192 on the expanded widget. Shading uses the display's grey levels.
+- Store icon stays 24 x 24 because Even Hub requires that size and 2 x 2 lit blocks.
+- Renders: `/workspace/g2-stoic/renders/`.
+- Redeployed widget Worker. Version 1.0.2. Tests: 65/65.
+
+
 ## 2026-12-28 — G2 Stoic 1.0.1 with live dashboard widget
 - Changed the widget's sample/offline label from "Daily Stoic" to "G2 Stoic". No other user-facing "Daily Stoic" text was found.
 - Deployed the stateless Worker `g2-stoic` to Morris's Cloudflare account: https://g2-stoic.morris-lowitz.workers.dev/today. No bindings or paid features.

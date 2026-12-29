@@ -84,7 +84,7 @@ function band(v: number): number {
   return out;
 }
 
-export function drawPortrait(sage: Sage, mood: Mood, blink = false): Gray {
+export function drawPortrait(sage: Sage, mood: Mood, blink = false, features = true): Gray {
   const look = LOOKS[sage];
   const g = new Uint8Array(SIZE * SIZE);
   const put = (x: number, y: number, v: number) => {
@@ -142,24 +142,24 @@ export function drawPortrait(sage: Sage, mood: Mood, blink = false): Gray {
   }
 
   // Ears, where the hair is short enough to show them.
-  if (look.hair < 2.5) {
+  if (features && look.hair < 2.5) {
     const e = Math.floor(look.faceWidth);
     for (let y = 19; y < 24; y++) {
       put(CX - e - 1, y, y === 21 ? 6 : 11);
       put(CX + e, y, y === 21 ? 2 : 6);
     }
   }
-  if (look.band) {
+  if (features && look.band) {
     for (let x = CX - 11; x < CX + 11; x++) {
       const y = 11 + Math.round(((x + 0.5 - CX) / 11) ** 2 * 2);
       put(x, y, x < CX + 4 ? 15 : 10);
       put(x, y + 1, x < CX + 4 ? 8 : 4);
     }
   }
-  if (look.brooch) {
+  if (features && look.brooch) {
     for (const [x, y, v] of [[33, 42, 12], [34, 41, 15], [35, 41, 15], [36, 42, 10], [34, 42, 15], [35, 42, 12], [33, 43, 10], [34, 43, 12], [35, 43, 8], [36, 43, 6], [34, 44, 6], [35, 44, 6]] as const) put(x, y, v);
   }
-  if (look.staff) {
+  if (features && look.staff) {
     for (let y = 9; y < SIZE; y++) {
       put(42, y, 11);
       put(43, y, 5);
@@ -170,7 +170,7 @@ export function drawPortrait(sage: Sage, mood: Mood, blink = false): Gray {
     }
   }
 
-  drawExpression(put, shade, look, mood, blink);
+  if (features) drawExpression(put, shade, look, mood, blink);
 
   const data = new Uint8Array(SIZE * SIZE);
   for (let i = 0; i < g.length; i++) data[i] = g[i]! * 17;
@@ -285,6 +285,78 @@ function drawExpression(put: Plot, shade: Plot, look: Look, mood: Mood, blink: b
  * The lens emits light in proportion to the level, so mid greys look almost
  * white. Darken them so the eye sees the shading that was drawn.
  */
+
+/**
+ * Draw the same portrait at `size` x `size` output pixels.
+ * Shading is sampled continuously, so edges are one output pixel instead of a 5 px block.
+ * Facial features stay the designed marks, stamped from the 48 px drawing.
+ */
+export function drawPortraitAt(sage: Sage, mood: Mood, blink: boolean, size: number): Gray {
+  const look = LOOKS[sage];
+  const full = drawPortrait(sage, mood, blink, true);
+  const base = drawPortrait(sage, mood, blink, false);
+  const data = new Uint8Array(size * size);
+  const k = SIZE / size;
+
+  for (let Y = 0; Y < size; Y++) {
+    for (let X = 0; X < size; X++) {
+      const x = (X + 0.5) * k;
+      const y = (Y + 0.5) * k;
+      const dx = x - CX;
+      const dy = y - FACE_Y;
+      const ax = Math.abs(dx);
+      let v = 0;
+
+      const top = 35 + Math.max(0, ax - 7) * 0.42;
+      if (y >= top && ax < 23) {
+        const fold = Math.sin((dx * 0.75 + y * 0.9) * (dx < 0 ? 1 : -0.8));
+        v = 6 - dx * 0.12 + fold * 3.2 - (y - top < 1 ? -3 : 0);
+        if (ax < 6 - (y - 35) * 0.8) v = 8 - dx * 0.4;
+      }
+      if (ax < 5.6 && y >= 28 && y < 37 && !(y >= top && ax >= 5)) v = 7 - dx * 0.75 - (y < 35 ? 4 : 0);
+
+      const hw = look.faceWidth + look.hair;
+      const hr = Math.hypot(dx / hw, (dy + 1) / (FACE_H + look.hair));
+      const wob = 0.05 * (hash(Math.floor(x / 2), Math.floor(y / 2)) - 0.5) * look.hair;
+      if (hr + wob < 1 && dy < 7) v = curls(x, y, look.curl, look.tone) - dx * 0.16;
+
+      const w = look.faceWidth * (dy > 3 ? 1 - ((dy - 3) / FACE_H) ** 2 * (look.beard ? 0.55 : 0.3) : 1);
+      const fx = dx / w;
+      const fy = dy / FACE_H;
+      const r2 = fx * fx + fy * fy;
+      const brow = look.bald ? 0 : look.hairline + ax * ax * 0.045 + hash(Math.floor(x), 3) * 1.4;
+      if (r2 < 1 && y >= brow) {
+        const nz = Math.sqrt(1 - r2);
+        v = 3 + 11.5 * clamp(-fx * 0.5 - fy * 0.28 + nz * 0.78, 0, 1);
+        if (look.bald && dy < -2 && ax > w - 2.2) v = curls(x, y, look.curl, look.tone);
+      }
+
+      if (look.beard && y >= 23) {
+        const t = (y - 23) / (look.beard - 23);
+        const bw = (t < 0.35 ? look.faceWidth + 0.4 : look.beardWidth + 1) * Math.sqrt(Math.max(0, 1 - t ** 2.6));
+        const inner = y < 27 ? look.faceWidth - 1.6 - (y - 23) * 0.7 : 0;
+        if (t <= 1 && ax < bw && ax > inner) v = curls(x + 40, y, look.curl * 0.86, look.tone) - dx * 0.2;
+      }
+
+      const cx = Math.min(SIZE - 1, Math.max(0, Math.floor(x)));
+      const cy = Math.min(SIZE - 1, Math.max(0, Math.floor(y)));
+      const i = cy * SIZE + cx;
+      if (full.data[i] !== base.data[i]) v = full.data[i]! / 17;
+      else v = clamp(v, 0, 15);
+
+      data[Y * size + X] = Math.round(clamp(v, 0, 15)) * 17;
+    }
+  }
+  return { width: size, height: size, data };
+}
+
+/** Glasses portrait: 240 px, one pixel per lens pixel. */
+export const GLASSES_PORTRAIT = 240;
+/** Widget card portrait container is 96 px. */
+export const WIDGET_CARD_PORTRAIT = 96;
+/** Widget expanded portrait is four 96 px tiles. */
+export const WIDGET_EXPANDED_PORTRAIT = 192;
+
 export function forLens(img: Gray): Gray {
   const data = img.data.map((v) => (v ? Math.max(1, Math.round((v / 255) ** 2 * 15)) * 17 : 0));
   return { ...img, data };

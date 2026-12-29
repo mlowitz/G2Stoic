@@ -1,6 +1,6 @@
 import { waitForEvenAppBridge, type EvenAppBridge } from '@evenrealities/even_hub_sdk';
 import { GlassesView, type Model } from './glasses';
-import { drawPortrait } from './portraits';
+import { drawPortraitAt, GLASSES_PORTRAIT } from './portraits';
 import { NAMES, QUOTES, THEMES, dateLabel, dayNumber, quoteFor } from './quotes';
 import './style.css';
 
@@ -35,7 +35,7 @@ function render(): void {
   const { day, practice } = model;
   const q = quoteFor(day);
   const theme = THEMES[q.theme];
-  const img = drawPortrait(q.sage, practice ? 'warm' : theme.mood);
+  const img = drawPortraitAt(q.sage, practice ? 'warm' : theme.mood, false, GLASSES_PORTRAIT);
   const canvas = $<HTMLCanvasElement>('portrait');
   canvas.setAttribute('aria-label', `Pixel portrait of ${NAMES[q.sage]}`);
   const ctx = canvas.getContext('2d')!;
