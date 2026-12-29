@@ -9,8 +9,8 @@ Even Hub app and dashboard widget for Even Realities G2 glasses. One Stoic quote
 - `src/glasses.ts`: glasses page, tap/swipe/menu handling.
 - `src/main.ts`: phone page, favorites in Even local storage.
 - `src/widget.ts` and `scripts/widget.ts`: dashboard widget payload and files.
-- `worker/index.ts`: stateless Cloudflare Worker for the widget. Not deployed.
-- `app.json`: package `com.mlowitz.g2stoic`, display name `G2 Stoic`, version `1.0.0`.
+- `worker/index.ts`: stateless Cloudflare Worker for the widget, deployed at https://g2-stoic.morris-lowitz.workers.dev/today. No bindings or paid features.
+- `app.json`: package `com.mlowitz.g2stoic`, display name `G2 Stoic`, version `1.0.1`.
 - `store/`: listing icon and description.
 
 ## Commands
@@ -24,6 +24,8 @@ npm run pack
 ```
 
 There is no separate lint script. `tsc --noEmit` is the type check, and `npm run build` runs it.
+
+Always set `WIDGET_ENDPOINT=https://g2-stoic.morris-lowitz.workers.dev/today` when packing a release, for example `WIDGET_ENDPOINT=https://g2-stoic.morris-lowitz.workers.dev/today npm run pack`.
 
 `npm run pack` writes `g2-stoic.ehpk`. Without `WIDGET_ENDPOINT`, the widget endpoint is `https://g2-stoic.example/today`, which never resolves, so the widget shows its built-in sample quote.
 
@@ -42,6 +44,6 @@ The display name is `G2 Stoic`. Do not rename it to "Daily Stoic" without asking
 
 ## Current state
 
-The app and widget are implemented. Quotes were checked against the public-domain texts on 2026-12-28 and seven wordings were corrected. The widget Worker has not been deployed, so a packaged widget shows the sample quote until an endpoint is set.
+The app and widget are implemented. Quotes were checked against the public-domain texts on 2026-12-28 and seven wordings were corrected. The widget Worker is deployed, and version 1.0.1 points the dashboard widget at it.
 
-Even Hub has private build 1.0.0, draft id e43899af-0451-4d9d-b13b-697f57426f0b. It is a private/draft build only. Do not promote to beta or the public store unless Morris asks.
+Even Hub has private build 1.0.1, build id 247813 (draft id e421d5a7-4199-4de7-906d-c3b12364e262). Version 1.0.0, build 247806, remains private. Keep new uploads private. Do not promote to beta or the public store unless Morris asks.

@@ -31,6 +31,8 @@ npx evenhub qr --port 5173   # or scan this in the Even app's developer mode
 Widgets need Even Realities App 2.5.0 or later. The phone fetches widget content from an HTTPS address,
 so the daily quote needs a small server: `worker/index.ts`, a stateless Cloudflare Worker.
 
+The deployed widget endpoint is `https://g2-stoic.morris-lowitz.workers.dev/today`. Use it for release builds of `com.mlowitz.g2stoic`.
+
 ```bash
 npx wrangler login
 npm run deploy:widget     # prints https://g2-stoic.<you>.workers.dev

@@ -160,3 +160,13 @@ describe('public-domain wording', () => {
     expect(QUOTES.find((q) => q.text.startsWith('We do not have a very short time'))?.source).toBe('On the Shortness of Life 1');
   });
 });
+
+describe('widget sample label', () => {
+  it('uses G2 Stoic for the sample and offline label', () => {
+    execFileSync('npx', ['tsx', 'scripts/widget.ts'], { stdio: 'ignore' });
+    const manifest = JSON.parse(readFileSync('public/widget/manifest.json', 'utf8'));
+    const fixture = JSON.parse(readFileSync('public/widget/fixture.json', 'utf8'));
+    expect(manifest.defaultData.response.date).toBe('G2 Stoic');
+    expect(fixture.response.date).toBe('G2 Stoic');
+  });
+});

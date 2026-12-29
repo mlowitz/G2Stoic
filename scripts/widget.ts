@@ -28,7 +28,7 @@ const fields = ['date', 'quote', 'author', 'source', 'portrait', 'p0', 'p1', 'p2
 const sampleDay = QUOTES.findIndex((q) => q.source === 'Meditations 4.3');
 const sample = widgetPayload(sampleDay);
 const INTERVAL = 900;
-const response = { ...Object.fromEntries(fields.map((f) => [f, sample[f]])), date: 'Daily Stoic' };
+const response = { ...Object.fromEntries(fields.map((f) => [f, sample[f]])), date: 'G2 Stoic' };
 const manifest = {
   layout: 'layout.json',
   config: { timezone: { type: 'string', source: { localStorage: 'timezone' }, required: false } },

@@ -1,5 +1,18 @@
 # Progress
 
+## 2026-12-28 — G2 Stoic 1.0.1 with live dashboard widget
+- Changed the widget's sample/offline label from "Daily Stoic" to "G2 Stoic". No other user-facing "Daily Stoic" text was found.
+- Deployed the stateless Worker `g2-stoic` to Morris's Cloudflare account: https://g2-stoic.morris-lowitz.workers.dev/today. No bindings or paid features.
+- Verified HTTP 200, `application/json`, and today's quote (Dec 28, 2026, Eastern time).
+- Version 1.0.1 built and packed with that `WIDGET_ENDPOINT`: 64/64 tests, build and type check passed.
+- Package: `/workspace/g2-stoic/g2-stoic-1.0.1.ehpk`, 57,446 bytes, SHA-256 `a37a10b895c37dd74f9778f475b06ec1ec3bf1cd3e066fa65b465ba8af24ffee`.
+- Uploaded to Even Hub at 8:05 PM ET as private build 247813 (draft/upload id `e421d5a7-4199-4de7-906d-c3b12364e262`). Not promoted. Temporary files on theclaw were removed.
+
+## Next for 1.0.1
+- Morris installs the update in the Even app and checks the dashboard widget.
+
+## Earlier entries
+
 ## 2026-12-28 — Finish G2 Stoic
 
 - Cloned https://github.com/mlowitz/G2Stoic into `~/code/g2-stoic`.
