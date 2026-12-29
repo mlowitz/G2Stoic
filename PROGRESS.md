@@ -1,3 +1,13 @@
+## 2026-12-28 — G2 Stoic 1.0.4 portrait refinements
+
+- Kept the 1.0.3 look: same source images and 8 x 8 Bayer stipple. Changes are refinements.
+- Marcus and Seneca: tighter crop, larger head, shoulders slightly less solid and faded toward the bottom.
+- Epictetus: fixed the broken crop. The head is cropped from the engraving and centered.
+- Zeno and Cleanthes: same framing, slightly sparser dots.
+- Blink eye boxes for Marcus, Seneca, and Epictetus moved with the new crops.
+- Renders: /workspace/g2-stoic/renders/portraits-1.0.1-1.0.2-1.0.4.png, portraits-enki-side-by-side-1.0.4.png, screen-1.0.4.png.
+- Version 1.0.4. Tests: 66/66. Type check and build passed.
+
 ## 2026-12-28 — G2 Stoic 1.0.3 bust portraits
 
 - Replaced the procedural faces with public-domain bust photos and the 1715 Epictetus engraving. Credits and licenses are in CREDITS.md.

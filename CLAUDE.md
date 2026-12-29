@@ -10,7 +10,7 @@ Even Hub app and dashboard widget for Even Realities G2 glasses. One Stoic quote
 - `src/main.ts`: phone page, favorites in Even local storage.
 - `src/widget.ts` and `scripts/widget.ts`: dashboard widget payload and files.
 - `worker/index.ts`: stateless Cloudflare Worker for the widget, deployed at https://g2-stoic.morris-lowitz.workers.dev/today. No bindings or paid features.
-- `app.json`: package `com.mlowitz.g2stoic`, display name `G2 Stoic`, version `1.0.3`.
+- `app.json`: package `com.mlowitz.g2stoic`, display name `G2 Stoic`, version `1.0.4`.
 - `store/`: listing icon and description.
 
 ## Commands
@@ -53,6 +53,7 @@ Even Hub has private build 1.0.1, build id 247813 (draft id e421d5a7-4199-4de7-9
 - Portraits are public-domain bust photos and one engraving, stored as grayscale plus a mask in `src/portraitData.ts`. See `CREDITS.md`.
 - `drawPortraitAt()` applies mood lighting, then an 8 x 8 Bayer ordered dither, and writes 1-bit pixels.
 - Glasses portraits are 78 px tall and sit at the top left of the 240 x 240 portrait canvas, so the quote stays on the right. Widget portraits are 72 px tall and centered. The widget card is 96 x 96, and the expanded widget portrait is 192 x 192.
+- 1.0.4 keeps the 1.0.3 Bayer stipple and the same source images. Marcus and Seneca are cropped tighter so the head is larger, and their shoulders are a little less solid. Epictetus is cropped to the head and centered, without the cut-off figure on the left. Zeno and Cleanthes keep their framing and are slightly sparser.
 - Moods change gain and contrast, because a photograph cannot change expression. A blink darkens the eye boxes.
 - Cleanthes is a head only. Epictetus is an engraving.
 - The glasses image containers are 240 x 120 each, within the SDK 0.0.16 limit of 288 x 144.

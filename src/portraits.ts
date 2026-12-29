@@ -344,9 +344,9 @@ export const WIDGET_BUST_HEIGHT = 72;
 type Eye = readonly [number, number, number, number];
 /** Eye boxes on the 112 px glasses source: x0, y0, x1, y1. */
 const EYES: Record<Sage, readonly Eye[]> = {
-  marcus: [[26, 10, 33, 15], [35, 10, 42, 15]],
-  epictetus: [[56, 14, 63, 18]],
-  seneca: [[28, 13, 34, 17], [36, 13, 43, 17]],
+  marcus: [[35, 15, 43, 20], [46, 15, 54, 20]],
+  epictetus: [[24, 23, 32, 28]],
+  seneca: [[41, 15, 49, 20], [51, 15, 59, 20]],
   zeno: [[18, 16, 26, 20], [31, 16, 40, 20]],
   cleanthes: [[13, 23, 22, 28], [29, 23, 39, 28]],
 };
