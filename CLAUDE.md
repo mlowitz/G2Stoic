@@ -10,7 +10,7 @@ Even Hub app and dashboard widget for Even Realities G2 glasses. One Stoic quote
 - `src/main.ts`: phone page, favorites in Even local storage.
 - `src/widget.ts` and `scripts/widget.ts`: dashboard widget payload and files.
 - `worker/index.ts`: stateless Cloudflare Worker for the widget, deployed at https://g2-stoic.morris-lowitz.workers.dev/today. No bindings or paid features.
-- `app.json`: package `com.mlowitz.g2stoic`, display name `G2 Stoic`, version `1.0.4`.
+- `app.json`: package `com.mlowitz.g2stoic`, display name `G2 Stoic`, version `1.0.5`.
 - `store/`: listing icon and description.
 
 ## Commands
@@ -46,16 +46,17 @@ The display name is `G2 Stoic`. Do not rename it to "Daily Stoic" without asking
 
 The app and widget are implemented. Quotes were checked against the public-domain texts on 2026-12-28 and seven wordings were corrected. The widget Worker is deployed, and version 1.0.1 points the dashboard widget at it.
 
-Even Hub has private build 1.0.1, build id 247813 (draft id e421d5a7-4199-4de7-906d-c3b12364e262). Version 1.0.0, build 247806, remains private. Keep new uploads private. Do not promote to beta or the public store unless Morris asks.
+Even Hub has private build 1.0.4, draft id d96eed0b-39a3-46ab-992f-12f33acbf974. Keep new uploads private. Do not promote to beta or the public store unless Morris asks.
 
 ## Portraits
 
 - Portraits are public-domain bust photos and one engraving, stored as grayscale plus a mask in `src/portraitData.ts`. See `CREDITS.md`.
 - `drawPortraitAt()` applies mood lighting, then an 8 x 8 Bayer ordered dither, and writes 1-bit pixels.
-- Glasses portraits are 78 px tall and sit at the top left of the 240 x 240 portrait canvas, so the quote stays on the right. Widget portraits are 72 px tall and centered. The widget card is 96 x 96, and the expanded widget portrait is 192 x 192.
+- Glasses portraits are 192 px tall, centered in a 260 px left column. The quote starts at x=272 and is 304 px wide. Widget portraits remain 72 px tall. Widget views remove only empty black margins around these portraits, without moving their visible pixels.
 - 1.0.4 keeps the 1.0.3 Bayer stipple and the same source images. Marcus and Seneca are cropped tighter so the head is larger, and their shoulders are a little less solid. Epictetus is cropped to the head and centered, without the cut-off figure on the left. Zeno and Cleanthes keep their framing and are slightly sparser.
 - Moods change gain and contrast, because a photograph cannot change expression. A blink darkens the eye boxes.
 - Cleanthes is a head only. Epictetus is an engraving.
-- The glasses image containers are 240 x 120 each, within the SDK 0.0.16 limit of 288 x 144.
+- The glasses image containers are two stacked 260 x 144 containers, within the SDK 0.0.16 limit of 288 x 144. Generate larger glasses portraits from the full-resolution cutouts with the same crops and tones; the local 1.0.5 generation scripts are /workspace/g2-stoic/work/portrait105.py and write105.py. Those scripts match the tone distribution of 1.0.4. Do not upscale the old dithered art.
 - `forLens()` maps lit pixels to the display levels.
 - The store icon must stay 24 x 24, 1-bit, built from 2 x 2 blocks, so it cannot gain resolution.
+- Both widget views show the app Greek-key divider as two 96 x 20 images. A widget view allows at most four images, each at most 100 x 100. The Worker retains the old portrait fields for previously installed versions.

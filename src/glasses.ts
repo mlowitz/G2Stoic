@@ -4,13 +4,13 @@ import {
   type EvenAppBridge,
   type TextContainerProperty,
 } from '@evenrealities/even_hub_sdk';
-import { GLASSES_PORTRAIT, crop, drawPortraitAt, forLens, meander, type Gray, type Mood } from './portraits';
+import { GLASSES_COLUMN, GLASSES_PORTRAIT, crop, drawPortraitAt, forLens, meander, type Gray, type Mood } from './portraits';
 import { encodePng, pngFingerprint } from './png';
 import { NAMES, THEMES, dateLabel, quoteFor } from './quotes';
 
-/** 576x288 page: a 240px portrait on the left, words on the right. */
+/** 576x288 page: a 260px portrait column on the left, words on the right. */
 const SIDE = GLASSES_PORTRAIT;
-export const TEXT_X = 252;
+export const TEXT_X = 272;
 export const TEXT_W = 576 - TEXT_X;
 export const BODY_LINES = 6;
 const LINE = 27;
@@ -65,7 +65,7 @@ export class GlassesView {
     const result = await this.bridge.createStartUpPageContainer({
       containerTotalNum: 6,
       textObject: [text(ID.head, 4, 1, 2), text(ID.body, 38, BODY_LINES, 4), text(ID.foot, 230, 2, 2)],
-      imageObject: [image(ID.top, 0, 24, SIDE, SIDE / 2), image(ID.bottom, 0, 24 + SIDE / 2, SIDE, SIDE / 2), image(ID.key, TEXT_X, 204, 256, 20)],
+      imageObject: [image(ID.top, 0, 0, GLASSES_COLUMN, SIDE / 2), image(ID.bottom, 0, SIDE / 2, GLASSES_COLUMN, SIDE / 2), image(ID.key, TEXT_X, 204, 256, 20)],
       menuObject: {
         menuItems: [
           { itemID: MENU.today, itemName: "Today's quote" },
@@ -120,8 +120,8 @@ export class GlassesView {
 
   private face(mood: Mood, blink = false): void {
     const img = forLens(drawPortraitAt(quoteFor(this.store.get().day).sage, mood, blink, GLASSES_PORTRAIT));
-    this.send(ID.top, crop(img, 0, 0, SIDE, SIDE / 2));
-    this.send(ID.bottom, crop(img, 0, SIDE / 2, SIDE, SIDE / 2));
+    this.send(ID.top, crop(img, 0, 0, GLASSES_COLUMN, SIDE / 2));
+    this.send(ID.bottom, crop(img, 0, SIDE / 2, GLASSES_COLUMN, SIDE / 2));
   }
 
   /** Queue an image unless the lens already shows it; only changed tiles use the radio. */

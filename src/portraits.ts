@@ -296,8 +296,9 @@ export function drawPortraitAt(sage: Sage, mood: Mood, blink: boolean, size: num
   return renderBust(sage, mood, blink, size);
 }
 
-/** Glasses portrait: 240 px, one pixel per lens pixel. */
-export const GLASSES_PORTRAIT = 240;
+/** Glasses portrait: 288 px, one pixel per lens pixel. */
+export const GLASSES_PORTRAIT = 288;
+export const GLASSES_COLUMN = 260;
 /** Widget card portrait container is 96 px. */
 export const WIDGET_CARD_PORTRAIT = 96;
 /** Widget expanded portrait is four 96 px tiles. */
@@ -337,12 +338,13 @@ export function meander(cells: number, k: number, level = 7): Gray {
   return scale(img, k);
 }
 
-/** Glasses portraits are 78 px tall, top-left. Widget portraits are 72 px tall, inside 96 px. */
-export const GLASSES_BUST_HEIGHT = 78;
+/** Glasses portraits are 192 px tall across two stacked containers. Widget portraits are 72 px tall. */
+export const GLASSES_BUST_HEIGHT = 192;
 export const WIDGET_BUST_HEIGHT = 72;
 
 type Eye = readonly [number, number, number, number];
-/** Eye boxes on the 112 px glasses source: x0, y0, x1, y1. */
+/** Eye boxes on the original 78 px glasses crops: x0, y0, x1, y1. */
+const EYE_REFERENCE_WIDTH: Record<Sage, number> = { marcus: 93, epictetus: 66, seneca: 101, zeno: 55, cleanthes: 53 };
 const EYES: Record<Sage, readonly Eye[]> = {
   marcus: [[35, 15, 43, 20], [46, 15, 54, 20]],
   epictetus: [[24, 23, 32, 28]],
@@ -416,11 +418,12 @@ function renderBust(sage: Sage, mood: Mood, blink: boolean, size: number): Gray 
     work[i] = clamp(v, 0, 1) * 255;
   }
   if (blink) {
-    const scale = src.height / GLASSES_BUST_HEIGHT;
+    const scale = src.height / 78;
+    const scaleX = glasses ? src.width / EYE_REFERENCE_WIDTH[sage] : scale;
     for (const [x0, y0, x1, y1] of EYES[sage]) {
-      const xa = Math.round(x0 * scale);
+      const xa = Math.round(x0 * scaleX);
       const ya = Math.round(y0 * scale);
-      const xb = Math.round(x1 * scale);
+      const xb = Math.round(x1 * scaleX);
       const yb = Math.round(y1 * scale);
       for (let y = ya; y <= yb; y++) {
         for (let x = xa; x <= xb; x++) {
@@ -433,9 +436,9 @@ function renderBust(sage: Sage, mood: Mood, blink: boolean, size: number): Gray 
   }
   const bits = ordered(work, mask, src.width, src.height);
   const data = new Uint8Array(size * size);
-  // Glasses: small bust at the top left, quote beside it. Widget: centered in its tile.
-  const ox = glasses ? 10 : Math.floor((size - src.width) / 2);
-  const oy = glasses ? 2 : Math.floor((size - src.height) / 2);
+  // Glasses: large bust centered in the left column, quote beside it. Widget: centered in its tile.
+  const ox = glasses ? Math.floor((Math.min(size, GLASSES_COLUMN) - src.width) / 2) : Math.floor((size - src.width) / 2);
+  const oy = Math.floor((size - src.height) / 2);
   for (let y = 0; y < src.height; y++) {
     for (let x = 0; x < src.width; x++) {
       if (!bits[y * src.width + x]) continue;

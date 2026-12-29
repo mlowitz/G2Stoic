@@ -4,8 +4,10 @@ import { inflateSync } from 'node:zlib';
 import { measureTextWrap, getTextWidth } from '@evenrealities/pretext';
 import { describe, expect, it } from 'vitest';
 import { BODY_LINES, GlassesView, TEXT_W, footer } from '../src/glasses';
-import { encodePng, pngFingerprint } from '../src/png';
-import { MOODS, SAGES, drawPortrait, drawPortraitAt } from '../src/portraits';
+import { encodePng, pngFingerprint, toBase64 } from '../src/png';
+import { GLASSES_COLUMN, GLASSES_PORTRAIT, MOODS, SAGES, crop, drawPortrait, drawPortraitAt, forLens, meander } from '../src/portraits';
+import { WIDGET_SOURCES } from '../src/portraitData';
+import { widgetPayload } from '../src/widget';
 import { NAMES, QUOTES, THEMES, dateLabel, dayNumber, quoteFor } from '../src/quotes';
 import worker from '../worker/index';
 
@@ -174,13 +176,16 @@ describe('widget sample label', () => {
 describe('high-resolution portraits', () => {
   it('draws every sage and mood at the glasses size with 4-bit levels', () => {
     for (const sage of SAGES) {
-      const faces = MOODS.map((m) => drawPortraitAt(sage, m, false, 240));
+      const faces = MOODS.map((m) => drawPortraitAt(sage, m, false, GLASSES_PORTRAIT));
       for (const face of faces) {
-        expect(face.width).toBe(240);
-        expect(face.height).toBe(240);
+        expect(face.width).toBe(288);
+        expect(face.height).toBe(288);
         expect(face.data.every((v) => v % 17 === 0 && v <= 255)).toBe(true);
       }
       expect(new Set(faces.map((f) => f.data.join())).size).toBe(MOODS.length);
+      const open = drawPortraitAt(sage, 'calm', false, GLASSES_PORTRAIT);
+      const closed = drawPortraitAt(sage, 'calm', true, GLASSES_PORTRAIT);
+      expect(closed.data.join()).not.toBe(open.data.join());
     }
     expect(drawPortraitAt('seneca', 'calm', false, 96).width).toBe(96);
     expect(drawPortraitAt('seneca', 'calm', false, 192).width).toBe(192);
@@ -188,13 +193,13 @@ describe('high-resolution portraits', () => {
 });
 
 describe('bust portraits', () => {
-  it('puts a small 1-bit bust at the top left of the glasses canvas', () => {
+  it('puts a large 1-bit bust in the left column of the glasses canvas', () => {
     for (const sage of SAGES) {
-      const face = drawPortraitAt(sage, 'calm', false, 240);
-      let minX = 240, minY = 240, maxX = 0, maxY = 0, lit = 0;
-      for (let y = 0; y < 240; y++) {
-        for (let x = 0; x < 240; x++) {
-          const v = face.data[y * 240 + x]!;
+      const face = drawPortraitAt(sage, 'calm', false, GLASSES_PORTRAIT);
+      let minX = face.width, minY = face.height, maxX = 0, maxY = 0, lit = 0;
+      for (let y = 0; y < face.height; y++) {
+        for (let x = 0; x < face.width; x++) {
+          const v = face.data[y * face.width + x]!;
           expect(v === 0 || v === 255).toBe(true);
           if (!v) continue;
           lit++;
@@ -205,10 +210,45 @@ describe('bust portraits', () => {
         }
       }
       expect(lit).toBeGreaterThan(200);
-      expect(minX).toBeLessThan(20);
-      expect(minY).toBeLessThan(8);
-      expect(maxY - minY + 1).toBeLessThanOrEqual(80);
-      expect(maxY - minY + 1).toBeGreaterThanOrEqual(70);
+      expect(minX).toBeGreaterThanOrEqual(0);
+      expect(maxX).toBeLessThan(GLASSES_COLUMN);
+      expect(maxY - minY + 1).toBeLessThanOrEqual(192);
+      expect(maxY - minY + 1).toBeGreaterThanOrEqual(180);
+    }
+  });
+});
+
+describe('widget divider', () => {
+  it('shows the app divider in both views without covering or changing portraits', () => {
+    execFileSync('npx', ['tsx', 'scripts/widget.ts'], { stdio: 'ignore' });
+    const layout = JSON.parse(readFileSync('public/widget/layout.json', 'utf8'));
+    const data = widgetPayload(0);
+    const bar = meander(12, 2, 3);
+    const padded = new Uint8Array(192 * 20);
+    padded.set(bar.data, 4 * 192);
+    const divider = { width: 192, height: 20, data: padded };
+    expect(data.divider0).toBe(toBase64(encodePng(crop(divider, 0, 0, 96, 20))));
+    expect(data.divider1).toBe(toBase64(encodePng(crop(divider, 96, 0, 96, 20))));
+    for (const name of ['card', 'expanded']) {
+      const all = [...layout[name].textObject, ...layout[name].imageObject];
+      expect(layout[name].imageObject.map((c: { containerName: string }) => c.containerName)).toEqual(
+        expect.arrayContaining(['divider0', 'divider1']),
+      );
+      for (let i = 0; i < all.length; i++) {
+        for (let j = i + 1; j < all.length; j++) {
+          const a = all[i], b = all[j];
+          const overlap = a.xPosition < b.xPosition + b.width && b.xPosition < a.xPosition + a.width &&
+            a.yPosition < b.yPosition + b.height && b.yPosition < a.yPosition + a.height;
+          expect(overlap, name + ': ' + a.containerName + ' / ' + b.containerName).toBe(false);
+        }
+      }
+    }
+    for (const sage of SAGES) {
+      expect(WIDGET_SOURCES[sage].height).toBe(72);
+      const card = forLens(drawPortraitAt(sage, 'calm', false, 96));
+      expect(card.data.subarray(88 * 96).every((v) => v === 0)).toBe(true);
+      const large = forLens(drawPortraitAt(sage, 'calm', false, 192));
+      expect(crop(large, 48, 48, 96, 96).data.filter(Boolean).length).toBe(large.data.filter(Boolean).length);
     }
   });
 });

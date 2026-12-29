@@ -1,3 +1,11 @@
+## 2026-12-29 — G2 Stoic 1.0.5 larger glasses portraits and widget divider
+
+- Glasses portraits redrawn from the full-resolution 1.0.4 source cutouts at 192 px tall, with the same crops and 8 x 8 Bayer dither. Tones match the 1.0.4 density. Two stacked 260 x 144 containers display the left column.
+- Text moved to x=272, width 304. All quotes and exercises fit in six lines.
+- Widget portraits are pixel-identical to 1.0.4. Both widget views add the app's Greek-key divider, split into two 96 x 20 images. Expanded portrait now uses one image with only empty margins removed, freeing image slots.
+- Renders: /workspace/g2-stoic/renders/screen-1.0.5.png, screen-1.0.5-longest.png, widget-1.0.5.png.
+- Version 1.0.5. Tests: 67/67.
+
 ## 2026-12-28 — G2 Stoic 1.0.4 portrait refinements
 
 - Kept the 1.0.3 look: same source images and 8 x 8 Bayer stipple. Changes are refinements.

@@ -43,6 +43,8 @@ Without `WIDGET_ENDPOINT` the package still builds, but its widget only has one 
 To check it on your phone first, run `npm run dev` and scan the QR code from
 **Even Hub → profile → Developer hub → Widget preview**.
 
+Both widget views use the same Greek-key divider as the glasses app. The divider is served by the widget Worker.
+
 The request carries the phone's time zone, so the day turns over at local midnight.
 
 ![Approximate widget preview](docs/widget.png)

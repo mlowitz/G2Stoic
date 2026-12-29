@@ -1,6 +1,6 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { encodePng } from '../src/png';
-import { MOODS, SAGES, drawPortrait, drawPortraitAt, forLens, scale, type Gray } from '../src/portraits';
+import { GLASSES_PORTRAIT, MOODS, SAGES, drawPortrait, drawPortraitAt, forLens, scale, type Gray } from '../src/portraits';
 
 const out = process.argv[2] ?? '/workspace/g2-stoic/renders';
 mkdirSync(out, { recursive: true });
@@ -20,14 +20,14 @@ function green(img: Gray): Uint8Array {
 }
 void green;
 
-const cell = 240;
+const cell = 288;
 const gap = 12;
 const cols = SAGES.length;
 const before = blank(cols * (cell + gap) + gap, cell + gap * 2);
 const after = blank(cols * (cell + gap) + gap, cell + gap * 2);
 SAGES.forEach((sage, i) => {
   const old = scale(forLens(drawPortrait(sage, 'calm')), 5);
-  const neu = forLens(drawPortraitAt(sage, 'calm', false, 240));
+  const neu = forLens(drawPortraitAt(sage, 'calm', false, GLASSES_PORTRAIT));
   blit(before, old, gap + i * (cell + gap), gap);
   blit(after, neu, gap + i * (cell + gap), gap);
 });
@@ -43,7 +43,7 @@ writeFileSync(out + '/portraits-side-by-side.png', encodePng(side));
 const moods = blank(MOODS.length * (cell + gap) + gap, SAGES.length * (cell + gap) + gap);
 SAGES.forEach((sage, row) => {
   MOODS.forEach((mood, col) => {
-    blit(moods, forLens(drawPortraitAt(sage, mood, false, 240)), gap + col * (cell + gap), gap + row * (cell + gap));
+    blit(moods, forLens(drawPortraitAt(sage, mood, false, GLASSES_PORTRAIT)), gap + col * (cell + gap), gap + row * (cell + gap));
   });
 });
 writeFileSync(out + '/portraits-after-moods.png', encodePng(moods));
