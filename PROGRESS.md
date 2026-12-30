@@ -1,3 +1,8 @@
+## 2026-12-29 — G2 Stoic 1.0.5 beta
+
+- Morris requested a beta release. Version 1.0.5, build 249692, was assigned to the beta channel only at 7:12 PM ET. Public channel remains empty; not submitted for review.
+- Only Morris.lowitz@gmail.com was invited as a tester. The invitation was pending acceptance. Install from the Even Realities app under Me → Beta tester after accepting.
+
 ## 2026-12-29 — G2 Stoic 1.0.5 larger glasses portraits and widget divider
 
 - Glasses portraits redrawn from the full-resolution 1.0.4 source cutouts at 192 px tall, with the same crops and 8 x 8 Bayer dither. Tones match the 1.0.4 density. Two stacked 260 x 144 containers display the left column.
